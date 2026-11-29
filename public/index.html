@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8f4e36"><title>LSL Restaurant Management</title>
+<style>
+:root{--cream:#f7f1e8;--paper:#fffdf9;--ink:#35251f;--muted:#806d63;--terra:#a95f43;--line:#e8dcd0;--green:#52745b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#4a3027;color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:.4px;font-size:20px}.brand small{display:block;font-size:11px;font-weight:500;color:#e7cfc0;letter-spacing:1.4px}
+main{max-width:1050px;margin:28px auto;padding:0 16px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #5c3d2a0b}
+h1{font-size:25px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit;color:var(--ink)}
+button{border:0;background:var(--terra);color:white;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}button.secondary{background:#eee3d8;color:var(--ink)}button.danger{background:#8d3e34}
+form{max-width:420px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stat{font-size:26px;font-weight:800}.tile{padding:18px;border-radius:14px;background:#f4e9dd;border:1px solid var(--line)}.tile p{margin:5px 0;color:var(--muted)}.notice{padding:12px;border-radius:10px;background:#f4e9dd;margin:12px 0}.error{color:#a13e32}.success{color:var(--green)}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}@media(max-width:600px){header{padding:15px}main{margin:18px auto}.panel{padding:17px}h1{font-size:22px}}
+</style></head>
+<body>
+<header><div class="brand">LSL <small>RESTAURANT MANAGEMENT</small></div><button id="logout" class="secondary hidden">Log out</button></header>
+<main>
+<section id="loginPanel" class="panel">
+<h1>Welcome to LSL</h1><p class="muted">Sign in to your restaurant workspace.</p>
+<form id="loginForm"><label>Email</label><input name="email" type="email" required autocomplete="username"><label>Password</label><input name="password" type="password" required autocomplete="current-password"><p><button type="submit">Sign in</button></p><div id="loginMsg" class="error"></div></form>
+<p class="muted">First setup? Follow the README to create your Super Admin account securely.</p>
+</section>
+<section id="appPanel" class="hidden">
+<div class="topline"><div><h1 id="welcome">Dashboard</h1><div id="role" class="muted"></div></div><span class="notice">Warm Restaurant Edition</span></div>
+<div id="superAdmin" class="panel hidden" style="margin-top:18px"><h2>Restaurant onboarding</h2><p class="muted">Create an isolated restaurant workspace and its first admin login.</p>
+<form id="restaurantForm"><label>Restaurant name</label><input name="name" required><label>URL slug (example: mountain-cafe)</label><input name="slug" pattern="[a-z0-9-]{3,50}" required><label>Restaurant admin name</label><input name="adminName" required><label>Admin email</label><input name="adminEmail" type="email" required><label>Temporary password (12+ characters)</label><input name="adminPassword" type="password" minlength="12" required><p><button>Create restaurant</button></p><div id="restaurantMsg"></div></form><h2>Registered restaurants</h2><div id="restaurants"></div></div>
+<div id="tenantDashboard" class="hidden">
+<div class="grid">
+<div class="tile"><div class="muted">Workspace</div><div class="stat">Ready</div><p>Your restaurant data is tenant-isolated.</p></div>
+<div class="tile"><div class="muted">Menu management</div><div class="stat">Live API</div><p>Add items and update prices.</p></div>
+<div class="tile"><div class="muted">Cashier closing</div><div class="stat">Enabled</div><p>Shift close records are append-only.</p></div>
+</div>
+<div class="grid">
+<div class="panel"><h2>Menu items</h2><form id="menuForm"><label>Category</label><input name="category" required placeholder="Mains"><label>Item name</label><input name="name" required placeholder="Paneer Butter Masala"><label>Price (₹)</label><input name="price" type="number" min="0" step=".01" required><p><button>Add menu item</button></p><div id="menuMsg"></div></form><div id="menuList"></div></div>
+<div class="panel"><h2>Restaurant Wi-Fi</h2><form id="wifiForm"><label>Network name</label><input name="wifi_name"><label>Password</label><input name="wifi_password"><p><button>Save Wi-Fi details</button></p><div id="wifiMsg"></div></form></div>
+</div>
+<div class="panel" style="margin-top:14px"><h2>Cashier shift closing</h2><form id="closeForm"><div class="grid">
+<div><label>Opening cash (₹)</label><input name="openingCash" type="number" min="0" step=".01" required></div><div><label>Cash sales (₹)</label><input name="cashSales" type="number" min="0" step=".01" required></div><div><label>UPI / card sales (₹)</label><input name="digitalSales" type="number" min="0" step=".01" required></div><div><label>Cash expenses (₹)</label><input name="expenses" type="number" min="0" step=".01" value="0" required></div><div><label>Cash refunds (₹)</label><input name="refunds" type="number" min="0" step=".01" value="0" required></div><div><label>Actual cash counted (₹)</label><input name="actualCash" type="number" min="0" step=".01" required></div></div><label>Closing note</label><textarea name="note"></textarea><p><button>Submit shift closing</button></p><div id="closeMsg"></div></form><div id="closeList"></div></div>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+async function api(url,opts={}){const r=await fetch('/api'+url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d}
+function msg(el,text,ok=false){el.textContent=text;el.className=ok?'success':'error'}
+function money(p){return '₹'+(p/100).toFixed(2)}
+async function refresh(){
+ const {user}=await api('/me');
+ if(!user){$('#loginPanel').classList.remove('hidden');$('#appPanel').classList.add('hidden');$('#logout').classList.add('hidden');return}
+ $('#loginPanel').classList.add('hidden');$('#appPanel').classList.remove('hidden');$('#logout').classList.remove('hidden');
+ $('#welcome').textContent='Welcome, '+user.name;$('#role').textContent=user.role.toUpperCase()+' WORKSPACE';
+ if(user.role==='superadmin'){ $('#superAdmin').classList.remove('hidden');$('#tenantDashboard').classList.add('hidden');await loadRestaurants();}
+ else {$('#tenantDashboard').classList.remove('hidden');$('#superAdmin').classList.add('hidden');await loadMenu();if(user.role==='admin')await loadWifi();await loadClosings();}
+}
+async function loadRestaurants(){const rows=await api('/restaurants');$('#restaurants').innerHTML=rows.map(r=>`<p><b>${esc(r.name)}</b> · ${esc(r.slug)}</p>`).join('')||'<p class="muted">No restaurants onboarded yet.</p>'}
+async function loadMenu(){try{const rows=await api('/menu');$('#menuList').innerHTML='<table><tr><th>Item</th><th>Price</th><th>Availability</th><th></th></tr>'+rows.map(x=>`<tr><td>${esc(x.name)}<br><small>${esc(x.category)}</small></td><td>${money(x.price_paise)}</td><td>${x.available?'Available':'Sold out'}</td><td><button class="secondary" onclick="toggleItem(${x.id},${!x.available})">${x.available?'Mark sold out':'Make available'}</button></td></tr>`).join('')+'</table>'}catch(e){$('#menuList').textContent=e.message}}
+async function toggleItem(id,available){try{await api('/menu/'+id,{method:'PATCH',body:JSON.stringify({available})});await loadMenu()}catch(e){alert(e.message)}}
+async function loadWifi(){try{const x=await api('/settings');$('#wifiForm').elements.wifi_name.value=x.wifi_name||'';$('#wifiForm').elements.wifi_password.value=x.wifi_password||''}catch(e){msg($('#wifiMsg'),e.message)}}
+async function loadClosings(){try{const rows=await api('/day-close');$('#closeList').innerHTML=rows.length?'<h3>Recent shift closings</h3><table><tr><th>ID / Cashier</th><th>Date</th><th>Expected</th><th>Actual</th><th>Difference</th></tr>'+rows.map(x=>`<tr><td>#${x.id} · ${esc(x.cashier)}</td><td>${x.business_date}</td><td>${money(x.expected_cash_paise)}</td><td>${money(x.actual_cash_paise)}</td><td>${money(x.difference_paise)}</td></tr>`).join('')+'</table>':'<p class="muted">No closing records yet.</p>'}catch(e){$('#closeList').textContent=e.message}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();try{const f=new FormData(e.target);await api('/login',{method:'POST',body:JSON.stringify(Object.fromEntries(f))});e.target.reset();msg($('#loginMsg'),'');await refresh()}catch(x){msg($('#loginMsg'),x.message)}});
+$('#logout').onclick=async()=>{await api('/logout',{method:'POST'});await refresh()};
+$('#restaurantForm').addEventListener('submit',async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));await api('/restaurants',{method:'POST',body:JSON.stringify(d)});e.target.reset();msg($('#restaurantMsg'),'Restaurant created successfully.',true);await loadRestaurants()}catch(x){msg($('#restaurantMsg'),x.message)}});
+$('#menuForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/menu',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();msg($('#menuMsg'),'Menu item added.',true);await loadMenu()}catch(x){msg($('#menuMsg'),x.message)}});
+$('#wifiForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/settings',{method:'PUT',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});msg($('#wifiMsg'),'Wi-Fi settings saved.',true)}catch(x){msg($('#wifiMsg'),x.message)}});
+$('#closeForm').addEventListener('submit',async e=>{e.preventDefault();if(!confirm('Submit this shift closing? It cannot be silently edited.'))return;try{const d=Object.fromEntries(new FormData(e.target));const out=await api('/day-close',{method:'POST',body:JSON.stringify(d)});msg($('#closeMsg'),`Closing #${out.id} submitted. Expected cash ₹${out.expectedCash.toFixed(2)}; difference ₹${out.difference.toFixed(2)}.`,true);e.target.reset();await loadClosings()}catch(x){msg($('#closeMsg'),x.message)}});
+refresh().catch(()=>{});
+</script></body></html>
